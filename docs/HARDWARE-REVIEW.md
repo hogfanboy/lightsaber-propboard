@@ -1,7 +1,8 @@
 # Hardware review, 2026-12-26
 
 A full check of PropBoard V1 before the first order. Nothing was ordered.
-**Update, same day:** the designer approved the fixes. Items 1 to 8 are done in EasyEDA (C20 stays 10uF), and the battery is now 550 mAh. The text below describes the board as it was found.
+**Update, same day:** the designer approved the fixes. Items 1 to 8 are done in EasyEDA (C20 stays 10uF), and the battery is now 550 mAh.
+Also added: USB sensing on GPIO3 (R22/R23, sensor INT1 no longer connected) and a resettable blade fuse F1 (C89654). F1 is a ninth Extended part type, so the assembly fee rises by $3.09 per order. The text below describes the board as it was found.
 Checked: the live EasyEDA schematic (69 parts, 226 pins), the board file, the exported Gerbers, datasheets, live JLCPCB stock and prices,
 and a computer model of the power circuit (`tools/sim/power_latch.c`).
 **Nothing here was measured on real hardware.** [calc] = worked out or simulated. [datasheet] = read from the maker's document.
@@ -26,7 +27,7 @@ There is no margin, so sound can crackle or fail on USB. The WS2812 strips have 
 - **Fix: D1 SS34 -> M7 (C95872, Basic, same SMA pads).** Its larger voltage drop puts VSW near 4.1 to 4.2 V, where about 2.9 V is enough [calc].
   This fixes sound and blade data together, with no level shifter. It also leaks 5 uA at most, which removes the cause of item 1.
 - Cost: M7 is rated for 1 A, so the whole saber must stay under that on USB. The 0.7 A blade limit in item 6 covers it.
-- Firmware can no longer tell USB from a full battery by voltage. The firmware plan below handles that.
+- Firmware can no longer tell USB from a full battery by the VSW voltage. The new USB sensing on GPIO3 solves that.
 
 ### 3. Use only protected cells, and match the charge current to the cell
 There is no battery protection on the board, and R7 (3k) charges at 400 mA. That suits a 500 mAh cell but is 1.7 times the capacity of the old 230 mAh cells.
@@ -120,7 +121,8 @@ Look for import tax at checkout. JLCPCB's US rate was read as 35% in an earlier 
 2. Off current on battery, cold and right after charging. Leave it off overnight and check that it stays off.
 3. Tap on, long-press off, pull USB with the blade lit, press RST on battery (should restart, not die).
 4. Accelerometer WHO_AM_I = 0x11. Sound on battery and on USB. Blade on USB with no flicker.
-5. Blade at the firmware limit for 5 minutes: feel Q1, Q3, Q4 and U2.
+5. Blade at the firmware limit for 5 minutes: feel Q1, Q3, Q4, U2 and F1. The blade must not dim (F1 must not trip).
+6. USB sensing: GPIO3 reads about 2.5 V with USB in and near 0 V on battery.
 
 ## Firmware starting plan
 Build in this order, one small sketch at a time, so each part is proven before the next:
@@ -130,8 +132,9 @@ Build in this order, one small sketch at a time, so each part is proven before t
    At start-up after a brown-out with that flag set, do not hold the power on.
 3. **Battery:** `analogReadMilliVolts(0) * 2`, averaged. Dim early, switch off at about 3.3 V with the blade lit.
 4. **Blade:** GPIO20, both strips show the same 30 pixels. Add a current budget in code: 0.7 A normally, 0.2 A when a computer is on the USB port
-   (a basic port gives 0.5 A and charging takes 0.235 A). The ESP32's USB block can report a computer, but not a plain wall charger.
-5. **Motion:** I2C on 4/5, address 0x19, about 400 Hz, +-16 g so clashes do not clip. Without a gyro, swing sound has to come from changes in acceleration.
+   (a basic port gives 0.5 A and charging takes 0.235 A). GPIO3 above 1.5 V (`analogReadMilliVolts(3)`) means USB is plugged in; the ESP32's USB block tells a computer from a wall charger.
+   While charging, keep blade and sound off and pulse the button light.
+5. **Motion:** I2C on 4/5, address 0x19, read by polling (no interrupt line), about 400 Hz, +-16 g so clashes do not clip. Without a gyro, swing sound has to come from changes in acceleration.
 6. **Sound:** I2S on 6/7/10, same audio on both channels. Files in LittleFS. IMA ADPCM packs about 4 times more sound into the 4 MB flash than plain 16-bit.
 7. Turn on the watchdog, so a frozen saber restarts.
 8. Put a **self-test sketch** on the web flasher first: LED, button, sensor, beep and blade colours. Students can check their soldering before any effects exist.

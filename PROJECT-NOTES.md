@@ -36,6 +36,8 @@ sound + MPU6050 + TP4056 modules, 18 x 100 mm) with a nearly all-SMD board. Abou
 | D5 | USBLC6-2SC6 | C2827654 | Blade data ESD: 1+6 = BLADE_A, 3+4 = BLADE_B, 5 = VSW, 2 = GND |
 | SW1, SW2 | TS-1088-AR02016 | C720477 | Basic. SW1 BOOT, SW2 EN |
 | R17, R18 | 330 ohm | C23138 | One per blade data line |
+| F1 | Bourns MF-NSMF110-2, 1206 | C89654 | Resettable blade fuse, 1.1 A hold / 2.2 A trip, 0.03 to 0.13 ohm. Between VSW and BLADE1 pin 1 (net VBLADE). Extended part |
+| R22/R23 | 100k/100k | C25803 | USB sensing divider VBUS -> GPIO3 -> GND |
 | R19/R20/C21 | 100k/100k/100nF | C25803/C14663 | Battery sense divider off VSW |
 | BAT2 | JST PH 2-pin B2B-PH-K-S | C131337 | Student-soldered; + on the tip side |
 | SPK1 | JST XH 2-pin | C158012 | Student-soldered |
@@ -47,7 +49,7 @@ sound + MPU6050 + TP4056 modules, 18 x 100 mm) with a nearly all-SMD board. Abou
 | 0 | VSW_ADC | Battery voltage (divider = VSW/2; read x 2; set low-battery cutoff with blade lit) |
 | 1 | Button | Holds the soft latch AND reads the button |
 | 2 | IO-02 | Amp CTRL, 10k pull-up R13 (on by default; pull low to mute) |
-| 3 | MPU_INT | Sensor INT1 (push-pull, active high) |
+| 3 | USB_SENSE | Half of the USB voltage (R22/R23, 100k each): about 2.5 V with USB in, 0 V without. Read as analog, threshold 1.5 V |
 | 4 / 5 | SDA / SCL | Sensor I2C, 4.7k pull-ups R15/R16 |
 | 6 / 7 / 10 | I2S_BCLK / I2S_LRC / I2S_DIN | Amplifier |
 | 8 | IO-08 | Blink LED + button LED, 10k pull-up (strapping pin: must not be pulled low at boot) |
@@ -58,7 +60,7 @@ sound + MPU6050 + TP4056 modules, 18 x 100 mm) with a nearly all-SMD board. Abou
 
 ## Connectors
 - **PWR_BTN**: 1 = 3V3, 2 = IO-08 (button LED), 3 = Button, 4 = GND. Old board was GND, LED, button, GND: old harnesses don't match.
-- **BLADE1**: 1 = VSW, 2 = BLADE_A, 3 = BLADE_B, 4 = GND. Same plug as PWR_BTN, so label both on silkscreen.
+- **BLADE1**: 1 = VBLADE (VSW through fuse F1; the back label says VSW), 2 = BLADE_A, 3 = BLADE_B, 4 = GND. Same plug as PWR_BTN, so label both on silkscreen.
 
 ## Power / soft latch
 - USB (VBUS) or battery -> load sharing -> VSYS -> soft latch -> VSW -> LDO -> 3V3.
@@ -66,8 +68,9 @@ sound + MPU6050 + TP4056 modules, 18 x 100 mm) with a nearly all-SMD board. Abou
 - C2 (10uF) keeps the latch on while the ESP32 starts, so a tap should be enough, and a reset or crash should restart the saber instead of switching it off (simulated, not measured).
 - Real power-off comes 0.5 to 3 s after firmware releases the latch, so make everything dark first (simulated).
 - R8 (5.1k) drains D1's leakage so the saber cannot switch itself on. D1 is an M7 (1 A max on USB), which puts VSW near 4.1 V on USB, so 3.3 V audio and blade data have margin (calculated).
-- Blade power tracks: rule `blade30` (0.762 mm) on VBAT, VSYS, VSW, $1N327; Q3 to LDO1 is now 30 mil, with two vias to the bottom layer; short necks of 19-23 mil remain. VBUS on rule `power` (0.4 mm).
-- Copper battery -> blade -> battery is at most about 110 mOhm (ground 11.5), calculated from the 2026-12-26 Gerbers before the track was widened. Limit the blade to 0.7 A in firmware.
+- Blade power tracks: rule `blade30` (0.762 mm) on VBAT, VSYS, VSW, $1N327; Q3 to LDO1 is now 30 mil, with one large via (20 mil hole) to the bottom layer; short necks of 19-23 mil remain. VBUS on rule `power` (0.4 mm).
+- Blade supply path: VSW -> F1 -> 50 mil VBLADE track along the tip edge (top layer) -> BLADE1 pin 1. C20 and D5 sit on VSW, before the fuse.
+- Battery -> blade -> battery is about 110 mOhm of copper (calculated before the widening and the fuse), plus 30 to 130 mOhm for F1. Limit the blade to 0.7 A in firmware.
 
 ## Firmware requirements (not written yet)
 - Arduino IDE. Students flash from a GitHub web page (like the designer's other ESP32-C3 projects), no drag-and-drop.
@@ -83,6 +86,7 @@ sound + MPU6050 + TP4056 modules, 18 x 100 mm) with a nearly all-SMD board. Abou
 - 12-bit left-justified: shift right 4; 1/2/4/8 mg per digit for +-2/4/8/16 g.
 - Starter (untested): `Wire.begin(4,5)`; check 0x0F == 0x11; write 0x57 -> 0x20; write 0xA0 -> 0x23;
   read 6 bytes from 0x28|0x80; axis = `(int16_t)((hi<<8)|lo) >> 4`, x 4 mg.
+- INT1 is not connected since 2026-12-26 (GPIO3 now senses USB): read the sensor by polling.
 - LGA-12: 1 SDO, 2 SDA, 3 VDDIO, 4 NC, 5 INT1, 6 INT2, 7 VDD, 8 GNDIO, 9 GND, 10 CS (high = I2C), 11 NC, 12 SCL.
 
 ## Designer preferences
