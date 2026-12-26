@@ -114,7 +114,7 @@ USB covers flashing and the serial monitor, and BOOT and RST are on the board. N
 | 8 MB chip ESP32-C3FH8X (C53432654) | Zero stock at JLCPCB on 2026-12-26. With 4 MB, compressed sound (ADPCM) gives about 4 minutes instead of 1 [calc] |
 | Battery protection on the board | See the review. Protected cells do the job without re-routing the battery ground |
 | Factory-fitted connectors | Adds a hand-solder fee, and these 12 joints are the soldering lesson |
-| Panels | Against the project's own rule, and no saving was found at 5 to 50 boards |
+| Panels | The spec says no panels, and 5 to 50 boards is a small order. Not priced |
 | "Battery full" signal to the chip | It would use GPIO21, the last free pin |
 
 ## 6. Plan
