@@ -2,7 +2,8 @@
 
 ## Scripts here
 - `v6/` (current layout): fan_route, pours, drcrun (pour rebuild + DRC), drconly, drcsum.py, dumpr, dumpid, setwide, rip,
-  relink_gnd, round_gnd, widen, gfix1-3, push_btn, push_bi, poll, rules.
+  relink_gnd, round_gnd, widen, gfix1-3, push_btn, push_bi, poll, rules,
+  review_fixes (one-off, already run 2026-12-26; good pattern for guarded edits).
 - `v4/` (older): z_drc (DRC without pour rebuild), z_rb (rebuild pours), g4 (dump pads/lines/vias), z_nl (schematic netlist),
   imp (opens Import Changes), rz2.py (render a region).
 - The Python grid router ran in the claude.ai cloud and isn't on this PC; its source is in the claude.ai project doc `claude/propboard-router.md`.
@@ -30,6 +31,8 @@
 - Find/place parts: `eda.lib_Device.getByLcscIds('C...')`, then `sch_PrimitiveComponent.create({libraryUuid, uuid}, x, y, '', rot, false, true, true)`,
   `modify(id,{designator})`, `getAllPinsByPrimitiveId`. Swap a part: delete, create, set no-connects, rewire, then
   `eda.pcb_Document.importChanges()`; the designer clicks Apply.
+  Get the device from `getByLcscIds` (creating with a placed part's uuid hung EasyEDA). `create` can turn the part 180 degrees: compare pin
+  positions and fix with `modify(id,{rotation})`. Set the old `uniqueId` back so Import Changes updates the PCB part in place.
 - Check schematic with `eda.sch_ManufactureData.getNetlistFile()` -> `.text()` (JSON, `components[id].pinInfoMap`).
 - Rendered-image calls return stale pictures: ask the designer for a screenshot.
 - `eda.sch_Document.save()` saves the sheet. Library lookup gives basic/extended but not price/stock.

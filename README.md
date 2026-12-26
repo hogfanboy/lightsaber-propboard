@@ -6,5 +6,5 @@ An open-source lightsaber controller board for a high-school club build. 18 x 90
 - Two WS2812 blade strips, one USB-C for charging and programming, soft-latch power button
 - Designed in EasyEDA Pro, SMD assembly by JLCPCB; students solder only the JST connectors
 
-Status: board design done and reviewed, a few fixes to apply before the first order. Firmware not started.
+Status: board design done, reviewed and corrected, design check clean, not ordered yet. Firmware not started.
 See [PROJECT-NOTES.md](PROJECT-NOTES.md) and the [hardware review](docs/HARDWARE-REVIEW.md).
