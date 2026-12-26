@@ -3,7 +3,7 @@
 ## Scripts here
 - `v6/` (current layout): fan_route, pours, drcrun (pour rebuild + DRC), drconly, drcsum.py, dumpr, dumpid, setwide, rip,
   relink_gnd, round_gnd, widen, gfix1-3, push_btn, push_bi, poll, rules,
-  review_fixes (one-off, already run 2026-12-26; good pattern for guarded edits).
+  review_fixes, usb_fuse, usb_fuse_gnd (one-off, already run 2026-12-26; good pattern for guarded edits).
 - `v4/` (older): z_drc (DRC without pour rebuild), z_rb (rebuild pours), g4 (dump pads/lines/vias), z_nl (schematic netlist),
   imp (opens Import Changes), rz2.py (render a region).
 - The Python grid router ran in the claude.ai cloud and isn't on this PC; its source is in the claude.ai project doc `claude/propboard-router.md`.
@@ -14,6 +14,7 @@
   `autoRouting()` can report success with nets unrouted: always DRC. Its "failedNets" lists untouched nets.
 - When the 3D view is active, getAll returns null.
 - **Create vias BEFORE the tracks that end on them**, or DRC reports them disconnected (delete and re-create the track).
+  Same when a via is replaced: re-create every track that ends on it.
   A via only connects to a track END, not its middle: split the track.
 - Round track endpoints to 3 decimals so they match via centres exactly.
 - `pcb_PrimitiveVia.create(net, x, y, 12, 24)`: mil; min via 12 hole / 24 dia. Clearance rule 0.152 mm (6 mil).
