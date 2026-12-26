@@ -27,6 +27,7 @@ This folder is the clone of a **public** GitHub repo: keep personal and school d
 ## Layout
 - `tools/easyeda/`: the Claude <-> EasyEDA bridge (`call.py`, `relay.mjs`) and reusable board scripts (`v6/` current, `v4/` older).
   Old scratch output (JSON dumps, logs, renders) stays in `Documents\EasyEDA-Claude\pcb\`; don't copy it here.
+- `tools/sim/`: power latch and USB unplug model (C, run it after changing any power-circuit value).
 - `firmware/`: Arduino sketches (none yet). `docs/`: future GitHub Pages site / web flasher.
 
 ## EasyEDA bridge (run in terminal tabs the user can see)
