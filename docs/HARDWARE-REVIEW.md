@@ -1,6 +1,7 @@
 # Hardware review, 2026-12-26
 
-A full check of PropBoard V1 before the first order. Nothing was ordered, and no part or track was changed.
+A full check of PropBoard V1 before the first order. Nothing was ordered.
+**Update, same day:** the designer approved the fixes. Items 1 to 8 are done in EasyEDA (C20 stays 10uF), and the battery is now 550 mAh. The text below describes the board as it was found.
 Checked: the live EasyEDA schematic (69 parts, 226 pins), the board file, the exported Gerbers, datasheets, live JLCPCB stock and prices,
 and a computer model of the power circuit (`tools/sim/power_latch.c`).
 **Nothing here was measured on real hardware.** [calc] = worked out or simulated. [datasheet] = read from the maker's document.
@@ -29,7 +30,8 @@ There is no margin, so sound can crackle or fail on USB. The WS2812 strips have 
 
 ### 3. Use only protected cells, and match the charge current to the cell
 There is no battery protection on the board, and R7 (3k) charges at 400 mA. That suits a 500 mAh cell but is 1.7 times the capacity of the old 230 mAh cells.
-- **Fix: R7 3k -> 5.1k (same part as R8), about 235 mA.** Safe for 230 to 500 mAh, runs cooler, and a 500 mAh cell takes roughly 2.5 to 3 hours.
+- **Fix: R7 3k -> 5.1k (same part as R8), about 235 mA.** Safe for 230 to 550 mAh (0.43C for the chosen 550 mAh cell), runs cooler, and 550 mAh takes roughly 3 to 3.5 hours.
+- Many small LiPo cells allow only 1C discharge (550 mA), and the blade at 0.7 A plus sound can pass 1 A. Pick a cell rated for at least 2C, or lower the blade limit to about 0.3 A.
 - Buy only cells with a protection board, and write that on the parts list. See "Decisions" for adding protection to the board.
 
 ## Should fix before the first order
@@ -72,6 +74,7 @@ Most of the cleanup is already done. Still wrong:
 ### 8. The one design check message
 The check reports one line: "PCB and schematic netlist does not match". It was there before and after the ground copper was rebuilt.
 All 226 pins have the same nets on both sides, and part numbers and footprints match, so it is not a wiring fault.
+**Cleared 2026-12-26: Import Changes applied, the check now shows 0.**
 Open the PCB, use Design > Import Changes, read what it lists, and apply it. Then re-run the check. It should show 0.
 
 ### 9. Harness and speaker notes
@@ -108,7 +111,7 @@ Estimated boards plus assembly, before shipping, import tax and hand-soldered co
 Look for import tax at checkout. JLCPCB's US rate was read as 35% in an earlier project and is not in the numbers above.
 
 ## Decisions for the designer
-1. Apply items 1 to 4 (part values), 5 to 6 (small layout changes) and 7 (silkscreen) in EasyEDA?
+1. ~~Apply items 1 to 7 in EasyEDA?~~ Yes, done 2026-12-26.
 2. Battery protection on the board? One XB5350D0 (C2760002, $0.08 plus one more $3.09 fee) trips at about 3.3 A.
    It would guard against someone fitting a bare cell. It needs a split battery ground, so it means re-routing near BAT2. Not required if every cell is protected.
 

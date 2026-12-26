@@ -7,7 +7,9 @@ sound + MPU6050 + TP4056 modules, 18 x 100 mm) with a nearly all-SMD board. Abou
 - Slides into 3/4 in SDR 21 PVC pipe (ID ~22.6-23.6 mm) with a lengthwise slot.
 - Board 18 x 90 mm, 2 layers, 1.5 mm corner fillets.
 - USB end = bottom cap (speaker in the bottom cap). Tip end = blade end. Power button sits a couple of inches past the tip end.
-- Battery: 500 mAh max fits (old saber ran 60 WS2812 on 230 mAh fine). Must be a **protected** cell: no battery protection on the board.
+- Battery: **550 mAh**, 1-cell LiPo with a JST PH plug (designer's choice, 2026-12-26). Earlier note said 500 mAh is the largest that fits, so check the size in the pipe.
+  Must be a **protected** cell: no battery protection on the board. Pick one rated for at least 2C (1.1 A) continuous discharge; for a 1C cell lower the blade limit to about 0.3 A.
+  Check the plug's + and - against the board labels before plugging in (Q4 protects against a swap).
 - Blade: two 30-LED WS2812 ECO strips (60/m) back to back on a 3/8 in bamboo stick, wrapped in white foam.
   WS2812 only. Two data wires (one per strip). No 5 V boost: blade runs on VSW.
 
@@ -23,11 +25,12 @@ sound + MPU6050 + TP4056 modules, 18 x 100 mm) with a nearly all-SMD board. Abou
 |---|---|---|---|
 | U1 | ESP32-C3FH4 (4 MB flash) | C2858491 | Radio unused; no antenna parts |
 | X1 | 40 MHz 15 pF crystal | C9010 | Extended; C14/C15 22 pF (C1653) |
-| U2 | TP4056 (UMW, ESOP-8) | C725790 | R7 = 3k (~400 mA). Cheaper alt: TP4054 C5381776 |
+| U2 | TP4056 (UMW, ESOP-8) | C725790 | R7 = 5.1k (C23186), about 235 mA = 0.43C for 550 mAh, roughly 3 to 3.5 h. Cheaper alt: TP4054 C5381776 |
 | U3 | NS4168 I2S amp | C910588 | CTRL on GPIO2; 3.3 V CTRL = right channel, so send audio on both |
 | U4 | MSKSEMI LIS2DTW12TR-MS | C50385412 | Accel only. Not X-ray. NOT LIS2DW12TR-MS C50385411 (X-ray) |
 | LDO1 | ME6211C33 | | VSW -> 3V3 |
-| Q1 | AO3401A | | Load sharing, with D1 SS34 (C8678, basic) |
+| Q1 | AO3401A | | Load sharing, with D1 M7 (C95872, basic) and R8 5.1k (C23186) |
+| C2 | 10uF 0603 | C19702 | Holds the latch about a second: tap to switch on, survives a reset |
 | Q4 | AO3401A | C15127 | Battery reverse polarity; gate 100k R21 (C25803) to GND |
 | D2 | USBLC6-2SC6 | C2827654 | USB ESD |
 | D5 | USBLC6-2SC6 | C2827654 | Blade data ESD: 1+6 = BLADE_A, 3+4 = BLADE_B, 5 = VSW, 2 = GND |
@@ -60,11 +63,11 @@ sound + MPU6050 + TP4056 modules, 18 x 100 mm) with a nearly all-SMD board. Abou
 ## Power / soft latch
 - USB (VBUS) or battery -> load sharing -> VSYS -> soft latch -> VSW -> LDO -> 3V3.
 - D3: plugging in USB turns the board on (for flashing). So it can't switch off while on USB.
-- Button must be held until firmware starts and drives GPIO1 to hold the latch (C3 boots slower than the ATtiny).
-- EN press or any crash on battery switches the board off (latch lets go). On USB it restarts.
-- Blade data is 3.3 V; on USB the strip supply is ~4.7 V, borderline for WS2812. Flicker only on USB points here.
-- Blade power tracks: rule `blade30` (0.762 mm) on VBAT, VSYS, VSW, $1N327; necks of 17-23 mil remain (17 mil for 11 mm at Q3/LDO1). VBUS on rule `power` (0.4 mm).
-- Copper battery -> blade -> battery is about 110 mOhm (ground 11.5), calculated from the 2026-12-26 Gerbers. Limit the blade to 0.7 A in firmware.
+- C2 (10uF) keeps the latch on while the ESP32 starts, so a tap should be enough, and a reset or crash should restart the saber instead of switching it off (simulated, not measured).
+- Real power-off comes 0.5 to 3 s after firmware releases the latch, so make everything dark first (simulated).
+- R8 (5.1k) drains D1's leakage so the saber cannot switch itself on. D1 is an M7 (1 A max on USB), which puts VSW near 4.1 V on USB, so 3.3 V audio and blade data have margin (calculated).
+- Blade power tracks: rule `blade30` (0.762 mm) on VBAT, VSYS, VSW, $1N327; Q3 to LDO1 is now 30 mil, with two vias to the bottom layer; short necks of 19-23 mil remain. VBUS on rule `power` (0.4 mm).
+- Copper battery -> blade -> battery is at most about 110 mOhm (ground 11.5), calculated from the 2026-12-26 Gerbers before the track was widened. Limit the blade to 0.7 A in firmware.
 
 ## Firmware requirements (not written yet)
 - Arduino IDE. Students flash from a GitHub web page (like the designer's other ESP32-C3 projects), no drag-and-drop.
