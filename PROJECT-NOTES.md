@@ -63,7 +63,8 @@ sound + MPU6050 + TP4056 modules, 18 x 100 mm) with a nearly all-SMD board. Abou
 - Button must be held until firmware starts and drives GPIO1 to hold the latch (C3 boots slower than the ATtiny).
 - EN press or any crash on battery switches the board off (latch lets go). On USB it restarts.
 - Blade data is 3.3 V; on USB the strip supply is ~4.7 V, borderline for WS2812. Flicker only on USB points here.
-- Blade power tracks: rule `blade30` (0.762 mm) on VBAT, VSYS, VSW, $1N327; necks of 19-23 mil remain. VBUS on rule `power` (0.4 mm).
+- Blade power tracks: rule `blade30` (0.762 mm) on VBAT, VSYS, VSW, $1N327; necks of 17-23 mil remain (17 mil for 11 mm at Q3/LDO1). VBUS on rule `power` (0.4 mm).
+- Copper battery -> blade -> battery is about 110 mOhm (ground 11.5), calculated from the 2026-12-26 Gerbers. Limit the blade to 0.7 A in firmware.
 
 ## Firmware requirements (not written yet)
 - Arduino IDE. Students flash from a GitHub web page (like the designer's other ESP32-C3 projects), no drag-and-drop.
